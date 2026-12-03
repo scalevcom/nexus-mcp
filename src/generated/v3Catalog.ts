@@ -3,7 +3,7 @@
 
 import type { V3Endpoint } from "../catalog";
 
-export const V3_CATALOG_SOURCE_SHA256 = "f5d71fc314250471f99a6b82509031422ffe8b31404568e5000b20a3db417fbc";
+export const V3_CATALOG_SOURCE_SHA256 = "ff14f08d46240401aab71993964f7053c561e70de73feeb586a0986763a3cc71";
 
 export const V3_ENDPOINTS = [
   {
@@ -3464,11 +3464,101 @@ export const V3_ENDPOINTS = [
     "queryParams": []
   },
   {
+    "operationId": "createHostedAppArtifactUpload",
+    "method": "POST",
+    "path": "/v3/hosted-apps/{id}/artifact-uploads",
+    "summary": "Authorize a private artifact upload",
+    "description": "Request a five-minute PUT URL for one project object. Send the raw ZIP to that URL with the returned headers. Keep the URL and upload_token confidential. The PUT requires no Scalev bearer credential. Complete the upload before requesting a deployment.",
+    "tags": [
+      "Hosted Apps"
+    ],
+    "scopes": [
+      "hosted_app:deploy"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": false,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": [],
+    "requestBody": {
+      "required": true,
+      "contentTypes": [
+        "application/json"
+      ],
+      "requiredFields": [
+        "sha256",
+        "size"
+      ],
+      "properties": [
+        "sha256",
+        "size"
+      ]
+    }
+  },
+  {
+    "operationId": "completeHostedAppArtifactUpload",
+    "method": "POST",
+    "path": "/v3/hosted-apps/{id}/artifact-uploads/complete",
+    "summary": "Verify and register an uploaded CLI artifact",
+    "description": "Complete within 15 minutes of authorization. Scalev checks the claimed byte count, SHA-256 and ZIP manifest. Repeated successful completion returns the same artifact ID. Deployment is a separate action.",
+    "tags": [
+      "Hosted Apps"
+    ],
+    "scopes": [
+      "hosted_app:deploy"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": false,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": [],
+    "requestBody": {
+      "required": true,
+      "contentTypes": [
+        "application/json"
+      ],
+      "requiredFields": [
+        "upload_token"
+      ],
+      "properties": [
+        "upload_token"
+      ]
+    }
+  },
+  {
     "operationId": "uploadHostedAppArtifact",
     "method": "POST",
     "path": "/v3/hosted-apps/{id}/artifacts",
     "summary": "Upload a CLI artifact",
-    "description": "Multipart ZIP with verified SHA-256, up to 20 MiB.",
+    "description": "Legacy multipart ZIP with verified SHA-256, up to 20 MiB. New clients use the private artifact upload and completion endpoints.",
     "tags": [
       "Hosted Apps"
     ],
