@@ -3,7 +3,7 @@
 
 import type { V3Endpoint } from "../catalog";
 
-export const V3_CATALOG_SOURCE_SHA256 = "4bf3f1c0c1a37f7d9532528b89ce7c3c99843c4eb58fb889c9a1d11bee72a1d7";
+export const V3_CATALOG_SOURCE_SHA256 = "b122d1a919718f6d67b9e7d4f0122d15235d432b6492556be08baf0b46bcdac1";
 
 export const V3_ENDPOINTS = [
   {
@@ -3821,7 +3821,7 @@ export const V3_ENDPOINTS = [
     "method": "GET",
     "path": "/v3/hosted-apps/{id}/environments/{env}/logs",
     "summary": "Read retained server errors",
-    "description": "Returns redacted HTTP 5xx responses, console errors and Worker exceptions, including errors during an HTTP 200 response. Use the opaque cursor with the same interval and filters. API keys must explicitly grant hosted_app:logs:read.",
+    "description": "Returns redacted HTTP 5xx responses, console errors and Worker exceptions, including errors during an HTTP 200 response. Use the opaque cursor with the same interval and filters. API keys must explicitly grant hosted_app:logs:read. A row with `partial: true` describes a nested Durable Object call. A later read can return the outer HTTP request under the same ID. Prefer its timestamp, method, path, status and duration, and keep the combined error messages.",
     "tags": [
       "Hosted Apps"
     ],
