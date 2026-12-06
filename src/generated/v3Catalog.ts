@@ -3,7 +3,7 @@
 
 import type { V3Endpoint } from "../catalog";
 
-export const V3_CATALOG_SOURCE_SHA256 = "c85266c574e81896c22f4a65058ace5c6bf3b4359c901dd4b1f0e629ecdd9ea4";
+export const V3_CATALOG_SOURCE_SHA256 = "4bf3f1c0c1a37f7d9532528b89ce7c3c99843c4eb58fb889c9a1d11bee72a1d7";
 
 export const V3_ENDPOINTS = [
   {
@@ -3468,7 +3468,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/hosted-apps/{id}/artifact-uploads",
     "summary": "Authorize a private artifact upload",
-    "description": "Request a five-minute PUT URL for one project object. Send the raw ZIP to that URL with the returned headers. Keep the URL and upload_token confidential. The PUT requires no Scalev bearer credential. Complete the upload before requesting a deployment.",
+    "description": "Authorize an upload for a bring-your-own-code project with hosted_app:deploy. Send the raw ZIP to the five-minute upload_url with the exact returned headers. Keep the URL and upload_token confidential. Only the two Scalev API requests use the Scalev credential. Complete the upload before requesting a deployment.",
     "tags": [
       "Hosted Apps"
     ],
@@ -3514,7 +3514,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/hosted-apps/{id}/artifact-uploads/complete",
     "summary": "Verify and register an uploaded CLI artifact",
-    "description": "Complete within 15 minutes of authorization. Scalev checks the claimed byte count, SHA-256 and ZIP manifest. Repeated successful completion returns the same artifact ID. Deployment is a separate action.",
+    "description": "Submit the upload_token to the same project within 15 minutes of authorization using hosted_app:deploy. Scalev checks the claimed byte count, SHA-256 and ZIP manifest. A 503 can be retried with the same token before expiry. Repeated successful completion returns the same artifact ID. Deployment is a separate action.",
     "tags": [
       "Hosted Apps"
     ],
@@ -3927,7 +3927,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/hosted-apps/{id}/environments/{env}/logs/live",
     "summary": "Open a temporary live server log stream",
-    "description": "Opens a read-only stream for this project and hosted environment. API keys must explicitly grant `hosted_app:logs:read`. Fetch the returned HTTPS `url` using `Authorization: Bearer <token>` and `Accept: application/x-ndjson`. Keep the session token in memory only. An expired or disconnected stream requires a new session. Each newline-delimited JSON event has a `type`. `ready` opens the stream and may set `sampling_possible` to true, `request` contains a redacted `request` with the same fields as a retained log entry, `gap` reports `reason` (`sampled`, `disconnected`, or `backpressure`), and `end` closes the stream. All HTTP statuses and console levels are eligible. Sampling or interruption can leave gaps. Successful requests are visible live only. Frames can arrive separately for an outer HTTP request and its Durable Object call, in either order. Group requests by `id` before filtering and retain distinct console level/message pairs across frames. A live request with `partial: true` contains only the Durable Object call. When an outer frame arrives, its HTTP metadata takes precedence. Replays may repeat previously received details.",
+    "description": "Opens a read-only stream for this project and hosted environment. API keys must explicitly grant `hosted_app:logs:read`. Fetch the returned HTTPS `url` using `Authorization: Bearer <token>` and `Accept: application/x-ndjson`. Keep the session token in memory only. An expired or disconnected stream requires a new session. Each newline-delimited JSON event has a `type`. `ready` opens the stream and may set `sampling_possible` to true, `request` contains a redacted `request` with the same fields as a retained log entry, `gap` reports `reason` (`sampled`, `disconnected`, or `backpressure`), and `end` closes the stream. All HTTP statuses and console levels are eligible. Sampling or interruption can leave gaps. Successful requests without exceptions or console errors are visible live only. Frames can arrive separately for an outer HTTP request and its Durable Object call, in either order. Group requests by `id` before filtering and retain distinct console level/message pairs across frames. A live request with `partial: true` contains only the Durable Object call. When an outer frame arrives, its HTTP metadata takes precedence. Replays may repeat previously received details.",
     "tags": [
       "Hosted Apps"
     ],
