@@ -3,7 +3,7 @@
 
 import type { V3Endpoint } from "../catalog";
 
-export const V3_CATALOG_SOURCE_SHA256 = "c6d5f25f5500a3cf17ba1f0d057aa62e028bf450d7dc7ba8e74340626e581945";
+export const V3_CATALOG_SOURCE_SHA256 = "70c8dd82c9917bb90a3841b4cb1f64fe6dc9c79cbc05b39f91c9931151902e1a";
 
 export const V3_ENDPOINTS = [
   {
@@ -3927,7 +3927,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/hosted-apps/{id}/environments/{env}/logs/live",
     "summary": "Open a temporary live server log stream",
-    "description": "Opens a read-only stream for this project and hosted environment. API keys must explicitly grant `hosted_app:logs:read`. Fetch the returned HTTPS `url` using `Authorization: Bearer <token>` and `Accept: application/x-ndjson`. Keep the session token in memory only. An expired or disconnected stream requires a new session. Each newline-delimited JSON event has a `type`. `ready` opens the stream, `request` contains a redacted `request` with the same fields as a retained log entry, `gap` reports `reason` (`sampled`, `disconnected`, or `backpressure`), and `end` closes the stream. All HTTP statuses and console levels are eligible. Sampling or interruption can leave gaps. Successful requests are visible live only.",
+    "description": "Opens a read-only stream for this project and hosted environment. API keys must explicitly grant `hosted_app:logs:read`. Fetch the returned HTTPS `url` using `Authorization: Bearer <token>` and `Accept: application/x-ndjson`. Keep the session token in memory only. An expired or disconnected stream requires a new session. Each newline-delimited JSON event has a `type`. `ready` opens the stream and may set `sampling_possible` to true, `request` contains a redacted `request` with the same fields as a retained log entry, `gap` reports `reason` (`sampled`, `disconnected`, or `backpressure`), and `end` closes the stream. All HTTP statuses and console levels are eligible. Sampling or interruption can leave gaps. Successful requests are visible live only.",
     "tags": [
       "Hosted Apps"
     ],
