@@ -131,6 +131,29 @@ describe("Scalev MCP tools", () => {
     expect(catalogEndpointCount()).toBeGreaterThan(200);
   });
 
+  it("discovers and builds the two project-scoped signed artifact upload requests", () => {
+    const project = "00000000-0000-4000-8000-000000000000";
+    const operations = searchEndpoints({ scope: "hosted_app:deploy", limit: 50 }).data;
+    const steps = [
+      { operation: "createHostedAppArtifactUpload", suffix: "", body: { sha256: "a".repeat(64), size: 56 } },
+      { operation: "completeHostedAppArtifactUpload", suffix: "/complete", body: { upload_token: "test-upload-grant" } }
+    ];
+    for (const { operation, suffix, body } of steps) {
+      const endpoint = operations.find((entry) => entry.operation_id === operation);
+      expect(endpoint).toMatchObject({
+        method: "POST", path_template: `/v3/hosted-apps/{id}/artifact-uploads${suffix}`,
+        scopes: ["hosted_app:deploy"], execution_tool: "execute_safe",
+        request_body: { required: true, requiredFields: Object.keys(body), contentTypes: ["application/json"] }
+      });
+      const input = { operation_id: operation, business_unique_id: "BIZ123", path_params: { id: project }, body };
+      expect(buildExecuteSafeRequest(input).request).toEqual({
+        method: "POST", path: `/v3/hosted-apps/${project}/artifact-uploads${suffix}`,
+        businessUniqueId: "BIZ123", body
+      });
+      expect(() => buildGetRequest(input)).toThrow();
+    }
+  });
+
   it("discovers all Web Analytics reports with read scope and bundled guide links", () => {
     const result = searchEndpoints({ scope: "web_analytics:read", limit: 50 });
     expect(result.total_matches).toBe(15);
