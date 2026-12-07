@@ -46,6 +46,12 @@ for (const endpoint of endpoints) {
     }
   }
 
+  if (/^\/v3\/hosted-apps\/\{id\}\/secrets(?:\/|$)/.test(endpoint.path) &&
+      !(endpoint.method === "GET" && endpoint.operationId === "listHostedAppSecrets" &&
+        endpoint.path === "/v3/hosted-apps/{id}/secrets")) {
+    errors.push("Hosted secret mutation must stay outside MCP.");
+  }
+
   const searchableText = [
     endpoint.operationId,
     endpoint.path,

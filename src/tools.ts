@@ -162,6 +162,27 @@ export function createScalevMcpServer(env: Env): McpServer {
       return runLoggedTool(env, auth, { toolName: "get", operationId }, async () => {
         const { endpoint, request } = buildGetRequest(input);
         const response = await scalevApiBusinessRequest(env, auth, request);
+        if (endpoint.operationId === "listHostedAppSecrets") {
+          const metadata = z.object({
+            data: z.array(z.object({
+              name: z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/),
+              status: z.enum(["configured", "creating", "deleting", "retry_preview", "retry_production", "retry_preview_production"])
+            }))
+          }).safeParse(response);
+          if (!metadata.success) throw new Error("Hosted secret settings are unavailable.");
+          const projectId = new URL(request.path, env.SCALEV_API_BASE_URL).pathname.split("/")[3];
+          const path = "/ai-builder/" + projectId + "?tab=settings#secrets";
+          const apiHost = new URL(env.SCALEV_API_BASE_URL).hostname;
+          const dashboard = apiHost === "api.scalev.com" ? "https://app.scalev.com"
+            : apiHost === "api-dev.scalev.com" ? "https://app-dev.scalev.com" : "";
+          return toolResult({
+            operation_id: endpoint.operationId,
+            method: request.method,
+            path: request.path,
+            response: { data: metadata.data.data, is_paginated: false },
+            settings_url: dashboard + path
+          });
+        }
 
         return toolResult({
           operation_id: endpoint.operationId,

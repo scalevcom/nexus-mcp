@@ -2,9 +2,9 @@
 
 Generated from `src/generated/v3Catalog.ts`.
 
-- Source OpenAPI SHA-256: `b122d1a919718f6d67b9e7d4f0122d15235d432b6492556be08baf0b46bcdac1`
-- Total catalog endpoints: 288
-- Read-only GET endpoints: 133
+- Source OpenAPI SHA-256: `0792a6918fb7af234c70e956c1c2c3e6ed6a0c8baa9d7cbb1f0c396509062ab7`
+- Total catalog endpoints: 289
+- Read-only GET endpoints: 134
 - Non-destructive write/action endpoints: 119
 - Destructive write/action endpoints: 36
 
@@ -27,7 +27,7 @@ Generated from `src/generated/v3Catalog.ts`.
 | Orders | 20 |
 | Analytics Setup | 17 |
 | Business Bundles | 13 |
-| Hosted Apps | 10 |
+| Apps | 10 |
 | Business Customers | 7 |
 | Landing Pages | 7 |
 | Business Stores | 5 |

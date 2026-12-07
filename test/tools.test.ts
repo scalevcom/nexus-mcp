@@ -208,6 +208,31 @@ describe("Scalev MCP tools", () => {
     }).request).toEqual({ method: "PATCH", path: "/v3/customer-privacy", businessUniqueId: "BIZ123", body });
   });
 
+  it("returns only secret names, configuration state, and the dashboard link", async () => {
+    const id = "00000000-0000-4000-8000-000000000001";
+    const query = { operation_id: "listHostedAppSecrets", business_unique_id: "BIZ123", path_params: { id } };
+    const sample = { name: "OPENAI_API_KEY", status: "configured", value: "synthetic-private-value" };
+    const fetchMock = vi.fn(async () => Response.json({ data: [sample], extra: "synthetic-private-value" }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const server = createScalevMcpServer({ ...env, SCALEV_API_BASE_URL: "https://api-dev.scalev.com" }) as unknown as {
+        _registeredTools: Record<string, { handler: (input: typeof query) => Promise<{ structuredContent?: unknown; isError?: boolean }> }>
+      };
+      const get = () => server._registeredTools.get.handler(query);
+      const result = await get();
+      expect(result.structuredContent).toMatchObject({
+        response: { data: [{ name: "OPENAI_API_KEY", status: "configured" }], is_paginated: false },
+        settings_url: "https://app-dev.scalev.com/ai-builder/" + id + "?tab=settings#secrets"
+      });
+      expect(JSON.stringify(result)).not.toContain("synthetic-private-value");
+      sample.status = "synthetic-private-value";
+      await expect(get()).rejects.toThrow(/^Hosted secret settings are unavailable\.$/);
+      expect(searchEndpoints({ scope: "hosted_app:secrets:production:write" }).data).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("dispatches every analytics report through get without changing business scope or response envelopes", async () => {
     const response = { buckets: [], totals: { views: 0, visitors: 0, sessions: 0 }, from: "2026-09-01", to: "2026-09-20", timezone: "Asia/Jakarta" };
     const fetchMock = vi.fn(async () => new Response(JSON.stringify(response)));
