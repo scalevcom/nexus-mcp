@@ -164,7 +164,10 @@ export function createScalevMcpServer(env: Env): McpServer {
         const response = await scalevApiBusinessRequest(env, auth, request);
         if (endpoint.operationId === "listHostedAppSecrets") {
           const metadata = z.object({
-            data: z.array(z.object({ name: z.string(), status: z.string() }))
+            data: z.array(z.object({
+              name: z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/),
+              status: z.enum(["configured", "creating", "deleting", "retry_preview", "retry_production", "retry_preview_production"])
+            }))
           }).safeParse(response);
           if (!metadata.success) throw new Error("Hosted secret settings are unavailable.");
           const projectId = new URL(request.path, env.SCALEV_API_BASE_URL).pathname.split("/")[3];
