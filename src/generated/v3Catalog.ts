@@ -3,7 +3,7 @@
 
 import type { V3Endpoint } from "../catalog";
 
-export const V3_CATALOG_SOURCE_SHA256 = "b122d1a919718f6d67b9e7d4f0122d15235d432b6492556be08baf0b46bcdac1";
+export const V3_CATALOG_SOURCE_SHA256 = "d6f7613f3620596c3a90a865294323a70f40043ee76153ed900473427e2ec046";
 
 export const V3_ENDPOINTS = [
   {
@@ -4129,6 +4129,38 @@ export const V3_ENDPOINTS = [
         "idempotency_key"
       ]
     }
+  },
+  {
+    "operationId": "listHostedAppSecrets",
+    "method": "GET",
+    "path": "/v3/hosted-apps/{id}/secrets",
+    "summary": "List secret names and configuration status",
+    "description": "Returns names and configuration status only. Owners can manage values in the project Settings → Secrets.",
+    "tags": [
+      "Hosted Apps"
+    ],
+    "scopes": [
+      "hosted_app:secrets:read"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": true,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": []
   },
   {
     "operationId": "listKwaiPixels",
