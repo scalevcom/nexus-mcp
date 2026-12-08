@@ -325,6 +325,12 @@ describe("scalevApiUrl", () => {
         "Scalev API authentication failed invalid_token (request_id: req_status): the OAuth token is missing, expired, revoked, or not accepted for this connector. Reconnect Scalev in Claude and retry."
     },
     {
+      status: 403,
+      errorCode: "apps_not_allowed",
+      expected:
+        "Scalev API apps_not_allowed (request_id: req_status): this business is below the Basic plan, so Apps projects cannot be created, changed, or deployed. Reads, unpublish, and archive still work. Ask the business owner to upgrade the plan; reconnecting will not help."
+    },
+    {
       status: 404,
       errorCode: "not_found",
       expected:

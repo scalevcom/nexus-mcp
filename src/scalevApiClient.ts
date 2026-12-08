@@ -177,6 +177,13 @@ function errorMessage(response: Response, payload: unknown, text: string): strin
     ].join(" ");
   }
 
+  if (apiErrorCode === "apps_not_allowed") {
+    return [
+      `Scalev API apps_not_allowed${requestIdPart}:`,
+      "this business is below the Basic plan, so Apps projects cannot be created, changed, or deployed. Reads, unpublish, and archive still work. Ask the business owner to upgrade the plan; reconnecting will not help."
+    ].join(" ");
+  }
+
   if (response.status === 401) {
     return [
       `Scalev API authentication failed${codePart}${requestIdPart}:`,
