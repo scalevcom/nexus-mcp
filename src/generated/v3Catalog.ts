@@ -3,7 +3,7 @@
 
 import type { V3Endpoint } from "../catalog";
 
-export const V3_CATALOG_SOURCE_SHA256 = "0ac8b51620cd73eec961d4f5055647730906ed833ee5a37f1da466b92dcd5522";
+export const V3_CATALOG_SOURCE_SHA256 = "4fa7b3f2d7c6b045bedcb114b908d9f71cd9864d9d422cf02ae8246c4f7d230a";
 
 export const V3_ENDPOINTS = [
   {
