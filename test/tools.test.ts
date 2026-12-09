@@ -441,6 +441,42 @@ describe("Scalev MCP tools", () => {
     expect(buildGetRequest({ operation_id: "getLandingPage", path_params: { id: 123 } }).request.path).toBe("/v3/pages/123");
   });
 
+  it("exposes merchant subscription operations and routes cancellation through execute_destructive", () => {
+    const operations = searchEndpoints({ tag: "Subscriptions" }).data;
+    expect(operations.map((endpoint) => endpoint.operation_id).sort()).toEqual([
+      "cancelSubscription", "getSubscription", "listSubscriptions", "resumeSubscription"
+    ]);
+
+    const byOperation = Object.fromEntries(operations.map((endpoint) => [endpoint.operation_id, endpoint]));
+    expect(byOperation.listSubscriptions).toMatchObject({
+      execution_tool: "get", scopes: ["order:list"], docs_topic: "subscriptions_overview"
+    });
+    expect(byOperation.getSubscription).toMatchObject({ execution_tool: "get", scopes: ["order:read"] });
+    expect(byOperation.cancelSubscription).toMatchObject({
+      execution_tool: "execute_destructive", is_destructive: true, scopes: ["order:update"]
+    });
+    expect(byOperation.resumeSubscription).toMatchObject({
+      execution_tool: "execute_safe", is_destructive: false, scopes: ["order:update"]
+    });
+
+    const id = "0199b2f4-6c1e-7a52-9d3b-5e8f1c2a7b40";
+    expect(buildGetRequest({ operation_id: "listSubscriptions", query: { status: "active" }, business_unique_id: "BIZ123" }).request).toMatchObject({
+      method: "GET", path: "/v3/subscriptions?status=active", businessUniqueId: "BIZ123"
+    });
+    expect(buildGetRequest({ operation_id: "getSubscription", path_params: { id } }).request).toMatchObject({
+      method: "GET", path: `/v3/subscriptions/${id}`
+    });
+    expect(() =>
+      buildExecuteSafeRequest({ operation_id: "cancelSubscription", path_params: { id } })
+    ).toThrow(/use execute_destructive/);
+    expect(buildExecuteDestructiveRequest({ operation_id: "cancelSubscription", path_params: { id } }).request).toMatchObject({
+      method: "POST", path: `/v3/subscriptions/${id}/cancel`
+    });
+    expect(buildExecuteSafeRequest({ operation_id: "resumeSubscription", path_params: { id } }).request).toMatchObject({
+      method: "POST", path: `/v3/subscriptions/${id}/resume`
+    });
+  });
+
   it("keeps OAuth flow routes and storefront browser routes out of search", () => {
     const paths = V3_ENDPOINTS.map((endpoint) => endpoint.path);
 

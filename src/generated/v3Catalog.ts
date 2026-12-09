@@ -3,7 +3,7 @@
 
 import type { V3Endpoint } from "../catalog";
 
-export const V3_CATALOG_SOURCE_SHA256 = "5f9fe51f17d43ba374377c7075f1874b1bed710c4074d04a68af9696e10db25b";
+export const V3_CATALOG_SOURCE_SHA256 = "0ac8b51620cd73eec961d4f5055647730906ed833ee5a37f1da466b92dcd5522";
 
 export const V3_ENDPOINTS = [
   {
@@ -10429,6 +10429,209 @@ export const V3_ENDPOINTS = [
         }
       }
     ]
+  },
+  {
+    "operationId": "listSubscriptions",
+    "method": "GET",
+    "path": "/v3/subscriptions",
+    "summary": "List subscriptions",
+    "description": "Requires the `order:list` scope. Lists the subscriptions that customers hold on the selected business's recurring products, newest first. These are the business's own customers' subscriptions, not the business's Scalev plan. Each row carries the customer, the store and the subscribed items with their variant; match subscription_items[].variant.unique_id to a plan in your own system. A filter takes one value or several separated by commas, and filters combine with AND. Uses cursor pagination ordered by subscription ID.",
+    "externalDocs": {
+      "url": "https://docs.scalev.dev/docs/subscriptions-overview",
+      "description": "How subscriptions work."
+    },
+    "tags": [
+      "Subscriptions"
+    ],
+    "scopes": [
+      "order:list"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": true,
+    "isDestructive": false,
+    "pathParams": [],
+    "queryParams": [
+      {
+        "name": "customer_id",
+        "in": "query",
+        "required": false,
+        "description": "Numeric customer ID, or several separated by commas.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "next_cursor",
+        "in": "query",
+        "required": false,
+        "description": "Opaque cursor for the next page.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "page_size",
+        "in": "query",
+        "required": false,
+        "description": "Maximum number of rows.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25
+        }
+      },
+      {
+        "name": "previous_cursor",
+        "in": "query",
+        "required": false,
+        "description": "Opaque cursor for the previous page.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "product_id",
+        "in": "query",
+        "required": false,
+        "description": "Numeric product ID, or several separated by commas. Returns subscriptions with at least one item of any listed product.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "description": "One of unactivated, active, canceled, expired or failed, or several separated by commas. Omit to include every status.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "store_id",
+        "in": "query",
+        "required": false,
+        "description": "Numeric store ID, or several separated by commas. This is the store's numeric id, not its unique ID.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ]
+  },
+  {
+    "operationId": "getSubscription",
+    "method": "GET",
+    "path": "/v3/subscriptions/{id}",
+    "summary": "Get a subscription",
+    "description": "Requires the `order:read` scope. Returns one subscription of the selected business with its items, its five most recent completed or confirmed actions, and the latest renewal order with its due date when one exists. Read it after a webhook event when you need the current state rather than the state at the time of the event.",
+    "externalDocs": {
+      "url": "https://docs.scalev.dev/docs/subscriptions-overview",
+      "description": "How subscriptions work."
+    },
+    "tags": [
+      "Subscriptions"
+    ],
+    "scopes": [
+      "order:read"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": true,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Subscription ID, the id field of a subscription.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": []
+  },
+  {
+    "operationId": "cancelSubscription",
+    "method": "POST",
+    "path": "/v3/subscriptions/{id}/cancel",
+    "summary": "Cancel a subscription at period end",
+    "description": "Requires the `order:update` scope. Schedules an active subscription to stop when the period the customer has already bought ends. The status stays active until then, is_cancel_at_period_end becomes true and canceled_at holds the time the subscription stops. An unpaid renewal order is canceled and no new one is created. The subscription.canceled webhook event is sent when the subscription actually stops, not when this request succeeds. Use the resume operation to undo the request before that time. Takes no request body.",
+    "externalDocs": {
+      "url": "https://docs.scalev.dev/docs/subscriptions-overview",
+      "description": "How subscriptions work."
+    },
+    "tags": [
+      "Subscriptions"
+    ],
+    "scopes": [
+      "order:update"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": false,
+    "isDestructive": true,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Subscription ID, the id field of a subscription.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": []
+  },
+  {
+    "operationId": "resumeSubscription",
+    "method": "POST",
+    "path": "/v3/subscriptions/{id}/resume",
+    "summary": "Resume a subscription set to stop",
+    "description": "Requires the `order:update` scope. Undoes a cancellation that has not taken effect yet. The subscription must be active with is_cancel_at_period_end true. Both is_cancel_at_period_end and canceled_at are cleared, and the subscription renews as usual again. A subscription that has already stopped or expired cannot be resumed; the customer has to subscribe again. Takes no request body.",
+    "externalDocs": {
+      "url": "https://docs.scalev.dev/docs/subscriptions-overview",
+      "description": "How subscriptions work."
+    },
+    "tags": [
+      "Subscriptions"
+    ],
+    "scopes": [
+      "order:update"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": false,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Subscription ID, the id field of a subscription.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": []
   },
   {
     "operationId": "listTiktokPixels",

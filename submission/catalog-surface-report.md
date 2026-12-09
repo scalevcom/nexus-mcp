@@ -2,11 +2,11 @@
 
 Generated from `src/generated/v3Catalog.ts`.
 
-- Source OpenAPI SHA-256: `5f9fe51f17d43ba374377c7075f1874b1bed710c4074d04a68af9696e10db25b`
-- Total catalog endpoints: 289
-- Read-only GET endpoints: 134
-- Non-destructive write/action endpoints: 119
-- Destructive write/action endpoints: 36
+- Source OpenAPI SHA-256: `0ac8b51620cd73eec961d4f5055647730906ed833ee5a37f1da466b92dcd5522`
+- Total catalog endpoints: 293
+- Read-only GET endpoints: 136
+- Non-destructive write/action endpoints: 120
+- Destructive write/action endpoints: 37
 
 ## Submission Posture
 
@@ -36,6 +36,7 @@ Generated from `src/generated/v3Catalog.ts`.
 | Business Users | 3 |
 | Discounts | 3 |
 | Shipping | 3 |
+| Subscriptions | 2 |
 | Checkout Intents | 1 |
 | Customer Privacy | 1 |
 
@@ -70,6 +71,7 @@ Generated from `src/generated/v3Catalog.ts`.
 | DELETE | `/v3/stores/{store_id}/bundle-price-options/{id}` | `detachBusinessStoreBundlePriceOption` | Remove a bundle price option from a business store |
 | DELETE | `/v3/stores/{store_id}/public-api-keys/{id}` | `revokeStorefrontPublicApiKey` | Revoke a storefront public API key |
 | DELETE | `/v3/stores/{store_id}/storefront/allowed-origins/{id}` | `revokeStorefrontAllowedOrigin` | Revoke a storefront allowed origin |
+| POST | `/v3/subscriptions/{id}/cancel` | `cancelSubscription` | Cancel a subscription at period end |
 | DELETE | `/v3/tiktok-pixels/{id}` | `deleteTiktokPixel` | Delete a TikTok pixel |
 | DELETE | `/v3/variants/{id}` | `deleteProductVariant` | Delete one product variant |
 | DELETE | `/v3/variants/{variant_id}/digital-product-files/{id}` | `deleteVariantDigitalProductFile` | Delete a variant digital product file |
