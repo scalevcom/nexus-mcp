@@ -3,7 +3,7 @@
 
 import type { V3Endpoint } from "../catalog";
 
-export const V3_CATALOG_SOURCE_SHA256 = "590837f90a1fe541b6d66e08f93b60047f3a2eb5ed015e9865cb0f050c86ff6c";
+export const V3_CATALOG_SOURCE_SHA256 = "73cf346fb073a704456a4afabdb8b51489489d64a562092357f7cdbe5b6c72a2";
 
 export const V3_ENDPOINTS = [
   {
@@ -3407,8 +3407,8 @@ export const V3_ENDPOINTS = [
     "operationId": "renameHostedApp",
     "method": "PATCH",
     "path": "/v3/hosted-apps/{id}",
-    "summary": "Rename an Apps project",
-    "description": "Updates the visible project name. Using a restricted API key supplied through the SCALEV_API_KEY environment variable, run ```sh curl --fail-with-body -X PATCH -H \"Authorization: Bearer $SCALEV_API_KEY\" -H 'Content-Type: application/json' --data '{\"name\":\"Editorial CMS\"}' \"https://api.scalev.com/v3/hosted-apps/$PROJECT_ID\" ```",
+    "summary": "Rename an Apps project or change auto-deploy Preview",
+    "description": "Updates the visible project name, auto-deploy Preview, or both. Send only the fields to change. With `auto_preview` on, every new commit on the project's default branch deploys Preview automatically: a push to Scalev Git, a push to the connected GitHub repository, or a commit saved by Apps AI. Production never changes automatically; publish it with a release. Changing `auto_preview` also needs the `hosted_app:deploy` scope; renaming needs only `hosted_app:update`. Using a restricted API key supplied through the SCALEV_API_KEY environment variable, run ```sh curl --fail-with-body -X PATCH -H \"Authorization: Bearer $SCALEV_API_KEY\" -H 'Content-Type: application/json' --data '{\"name\":\"Editorial CMS\"}' \"https://api.scalev.com/v3/hosted-apps/$PROJECT_ID\" ```",
     "externalDocs": {
       "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
       "description": "Deploy and manage an app"
@@ -3417,6 +3417,7 @@ export const V3_ENDPOINTS = [
       "Apps"
     ],
     "scopes": [
+      "hosted_app:deploy",
       "hosted_app:update"
     ],
     "auth": [
@@ -3445,6 +3446,7 @@ export const V3_ENDPOINTS = [
       ],
       "requiredFields": [],
       "properties": [
+        "auto_preview",
         "name"
       ]
     }
@@ -3632,7 +3634,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/hosted-apps/{id}/deployments",
     "summary": "Update Preview",
-    "description": "Capture the editor snapshot or select the uploaded CLI artifact. Set publish to promote Build, upload and deploy a Preview from the linked directory. Add `--publish` to promote the same artifact after Preview succeeds. ```sh scalev deploy --json ```",
+    "description": "Capture the editor snapshot or select the uploaded CLI artifact. Set publish to promote To build an earlier version, pass its `commit` from List versions. It must be on the published history of the default branch, otherwise the request fails with `422 unknown_commit` and nothing is queued. Without `commit` or `artifact_id`, Preview builds the head of the default branch. Build, upload and deploy a Preview from the linked directory. Add `--publish` to promote the same artifact after Preview succeeds. ```sh scalev deploy --json ```",
     "externalDocs": {
       "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
       "description": "Deploy and manage an app"
@@ -3673,6 +3675,7 @@ export const V3_ENDPOINTS = [
       ],
       "properties": [
         "artifact_id",
+        "commit",
         "expected_revision",
         "idempotency_key",
         "publish"
@@ -4239,6 +4242,62 @@ export const V3_ENDPOINTS = [
       }
     ],
     "queryParams": []
+  },
+  {
+    "operationId": "listHostedAppVersions",
+    "method": "GET",
+    "path": "/v3/hosted-apps/{id}/versions",
+    "summary": "List versions",
+    "description": "Lists what the project can deploy, newest first: commits on the default branch (the connected GitHub branch, otherwise Scalev Git) and builds uploaded from the CLI. Uploads are placed between commits by time. Each version has `deployment`, its Preview build, or null when it was never deployed. When several builds exist, this is the one an environment serves, otherwise the newest. `live` lists the environments serving that build. Pass `next_cursor` back as `cursor` to read the next page. A page counts from the head it first read, so a new push does not shift later pages.",
+    "externalDocs": {
+      "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
+      "description": "Deploy and manage an app"
+    },
+    "tags": [
+      "Apps"
+    ],
+    "scopes": [
+      "hosted_app:read"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": true,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": [
+      {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "description": "The `next_cursor` of the previous page.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      }
+    ]
   },
   {
     "operationId": "listKwaiPixels",
