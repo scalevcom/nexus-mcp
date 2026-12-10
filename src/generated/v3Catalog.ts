@@ -3,7 +3,7 @@
 
 import type { V3Endpoint } from "../catalog";
 
-export const V3_CATALOG_SOURCE_SHA256 = "590837f90a1fe541b6d66e08f93b60047f3a2eb5ed015e9865cb0f050c86ff6c";
+export const V3_CATALOG_SOURCE_SHA256 = "da64a63f0bcffff738e352c09f650debfd8b29ca21975b233b6d187193fd2dfb";
 
 export const V3_ENDPOINTS = [
   {
@@ -3333,8 +3333,8 @@ export const V3_ENDPOINTS = [
     "operationId": "createHostedApp",
     "method": "POST",
     "path": "/v3/hosted-apps",
-    "summary": "Create a CLI project",
-    "description": "Creates a bring-your-own-code project. Supply a name of 1 to 100 characters. The pilot allows three active projects per business. In a directory initialized with `scalev init`, create and link a new CLI project with ```sh scalev link --name \"Editorial CMS\" ```",
+    "summary": "Create an Apps project",
+    "description": "Creates a project that members can open in Apps AI or edit with Git. Supply a name of 1 to 100 characters. The pilot allows three active projects per business. In a directory initialized with `scalev init`, create and link the project with ```sh scalev link --name \"Editorial CMS\" ```",
     "externalDocs": {
       "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
       "description": "Deploy and manage an app"
@@ -3372,7 +3372,7 @@ export const V3_ENDPOINTS = [
     "method": "GET",
     "path": "/v3/hosted-apps/{id}",
     "summary": "Read an Apps project",
-    "description": "Returns the project and recent deployment history for either source. Show the linked project and its deployment history with ```sh scalev logs --json ```",
+    "description": "Returns the project and its recent deployments. Show the linked project and its deployment history with ```sh scalev logs --json ```",
     "externalDocs": {
       "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
       "description": "Deploy and manage an app"
@@ -4105,6 +4105,42 @@ export const V3_ENDPOINTS = [
         }
       }
     ]
+  },
+  {
+    "operationId": "getHostedAppGitSource",
+    "method": "GET",
+    "path": "/v3/hosted-apps/{id}/git",
+    "summary": "Get the project's active Git remote and branch",
+    "description": "Clone with `scalev git clone --project PROJECT_ID`, or add a remote to an existing checkout with `scalev git remote add --project PROJECT_ID`. Git changes update the project draft. Hosted Preview and Production each require an explicit release action.",
+    "externalDocs": {
+      "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
+      "description": "Deploy and manage an app"
+    },
+    "tags": [
+      "Apps"
+    ],
+    "scopes": [
+      "hosted_app:read"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": true,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": []
   },
   {
     "operationId": "getHostedPreview",

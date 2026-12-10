@@ -38,6 +38,7 @@ for (const [openApiPath, pathItem] of Object.entries(spec.paths || {})) {
 
   for (const method of METHODS) {
     // Agents can check names. Key entry, rotation, and deletion belong to the owner.
+    if (openApiPath === "/v3/hosted-apps/{id}/git/credentials") continue;
     if (method !== "get" && /^\/v3\/hosted-apps\/\{id\}\/secrets(?:\/|$)/.test(openApiPath)) continue;
     const operation = pathItem?.[method];
     if (!operation || !isBusinessAuthenticated(operation, pathItem, spec)) continue;
