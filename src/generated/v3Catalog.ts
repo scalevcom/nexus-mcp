@@ -3,7 +3,7 @@
 
 import type { V3Endpoint } from "../catalog";
 
-export const V3_CATALOG_SOURCE_SHA256 = "590837f90a1fe541b6d66e08f93b60047f3a2eb5ed015e9865cb0f050c86ff6c";
+export const V3_CATALOG_SOURCE_SHA256 = "44481c640e1c7749a97b680cc98c3504372f14605f6df3cd1a487c76fd62dbae";
 
 export const V3_ENDPOINTS = [
   {
@@ -4105,6 +4105,108 @@ export const V3_ENDPOINTS = [
         }
       }
     ]
+  },
+  {
+    "operationId": "createHostedAppFileUpload",
+    "method": "POST",
+    "path": "/v3/hosted-apps/{id}/file-uploads",
+    "summary": "Authorize one file upload to hosted Preview",
+    "description": "Use `scalev files upload cover.png --json` from a linked project. For an API client, request a grant with the file's name, MIME type, byte count and SHA-256 digest. PUT the exact bytes to the returned URL within five minutes with only `Authorization: Bearer <token>`. A successful PUT returns HTTP 201 and the object key. Repeating the same upload is safe. The app reads the key using its server-side FILES binding. Uploading does not publish code or copy the file to Production.",
+    "externalDocs": {
+      "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
+      "description": "Deploy and manage an app"
+    },
+    "tags": [
+      "Apps"
+    ],
+    "scopes": [
+      "hosted_app:update"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": false,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": [],
+    "requestBody": {
+      "required": true,
+      "contentTypes": [
+        "application/json"
+      ],
+      "requiredFields": [
+        "content_type",
+        "name",
+        "sha256",
+        "size"
+      ],
+      "properties": [
+        "content_type",
+        "name",
+        "sha256",
+        "size"
+      ]
+    }
+  },
+  {
+    "operationId": "copyHostedAppFileToProduction",
+    "method": "POST",
+    "path": "/v3/hosted-apps/{id}/files/copy-to-production",
+    "summary": "Copy a confirmed Preview file to Production",
+    "description": "Run `scalev files copy-to-production KEY --json` to copy the Preview bytes to the identical FILES key in this project's Production environment. The key contains the file digest. A changed source must be uploaded again. The operation is safe to retry and does not publish a release.",
+    "externalDocs": {
+      "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
+      "description": "Deploy and manage an app"
+    },
+    "tags": [
+      "Apps"
+    ],
+    "scopes": [
+      "hosted_app:deploy"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": false,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": [],
+    "requestBody": {
+      "required": true,
+      "contentTypes": [
+        "application/json"
+      ],
+      "requiredFields": [
+        "key"
+      ],
+      "properties": [
+        "key"
+      ]
+    }
   },
   {
     "operationId": "getHostedPreview",
