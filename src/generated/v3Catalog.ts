@@ -3,7 +3,7 @@
 
 import type { V3Endpoint } from "../catalog";
 
-export const V3_CATALOG_SOURCE_SHA256 = "73cf346fb073a704456a4afabdb8b51489489d64a562092357f7cdbe5b6c72a2";
+export const V3_CATALOG_SOURCE_SHA256 = "da6d817a62e266b06baaed213211d3d8f0fa7a0a4b222b073b2ed2252dc4b0c3";
 
 export const V3_ENDPOINTS = [
   {
@@ -51,6 +51,18 @@ export const V3_ENDPOINTS = [
         "description": "Opaque cursor for the next page.",
         "schema": {
           "type": "string"
+        }
+      },
+      {
+        "name": "owner_filter",
+        "in": "query",
+        "required": false,
+        "description": "Set to `self` to return only bundles owned by the authenticated business, excluding bundles shared with it. The filter applies before pagination.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "self"
+          ]
         }
       },
       {
@@ -2681,7 +2693,7 @@ export const V3_ENDPOINTS = [
     "method": "DELETE",
     "path": "/v3/fb-pixels/{id}",
     "summary": "Delete a Facebook pixel",
-    "description": "Requires the `fb_pixel:delete` scope.",
+    "description": "Requires the `fb_pixel:delete` scope. Deletes the pixel and removes its assignments from the business's stores and all saved page versions, including checkout flows and event recipients. Also removes the pixel from legacy forms.",
     "tags": [
       "Analytics Setup"
     ],
@@ -3033,7 +3045,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/google-ads/destinations/{id}/validate",
     "summary": "Validate Google Ads integration",
-    "description": "Requires the `google_ads:update` scope. Sends a synthetic request using Google Data Manager validateOnly. Records no conversion, changes no delivery state, and does not prove attribution.",
+    "description": "Requires the `google_ads:update` scope. Sends a synthetic request using Google Data Manager validateOnly. Records no conversion, changes no delivery state, and does not prove attribution. Missing Google account prerequisites return HTTP 409 with error_code customer_data_terms_not_accepted (review and accept the customer data terms in Google Ads), enhanced_conversions_not_enabled (enable enhanced conversions for leads), or enhanced_conversions_policy_restricted (contact Google Ads support to resolve the data-policy restriction). Complete the setup in the conversion-owning account under Goals > Conversions > Settings, then retry. HTTP 409 is also returned with reconnect_required when the Google connection must be reconnected, and with destination_pending_activation while Google cannot find a newly created destination yet.",
     "tags": [
       "Analytics Setup"
     ],
@@ -3167,7 +3179,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/gtm",
     "summary": "Create a Google Tag Manager container",
-    "description": "Requires the `gtm:create` scope.",
+    "description": "Requires the `gtm:create` scope. `name` and `container_id` are enough to use the container on Scalev pages; you don't need to list its tags. GTM follows the same marketing consent decision as native pixels: it loads immediately where the visitor's country doesn't require marketing consent, and elsewhere only after the visitor allows marketing or this container.",
     "tags": [
       "Analytics Setup"
     ],
@@ -3233,7 +3245,7 @@ export const V3_ENDPOINTS = [
     "method": "PATCH",
     "path": "/v3/gtm/{id}",
     "summary": "Update a Google Tag Manager container",
-    "description": "Requires the `gtm:update` scope.",
+    "description": "Requires the `gtm:update` scope. `name` and `container_id` are enough to use the container on Scalev pages; you don't need to list its tags. GTM follows the same marketing consent decision as native pixels: it loads immediately where the visitor's country doesn't require marketing consent, and elsewhere only after the visitor allows marketing or this container.",
     "tags": [
       "Analytics Setup"
     ],
@@ -3277,7 +3289,7 @@ export const V3_ENDPOINTS = [
     "method": "DELETE",
     "path": "/v3/gtm/{id}",
     "summary": "Delete a Google Tag Manager container",
-    "description": "Requires the `gtm:delete` scope.",
+    "description": "Requires the `gtm:delete` scope. Deletes the container and removes its assignments from the business's stores and all saved page versions, including checkout flows and event recipients. Also clears the container from legacy forms.",
     "tags": [
       "Analytics Setup"
     ],
@@ -3333,8 +3345,8 @@ export const V3_ENDPOINTS = [
     "operationId": "createHostedApp",
     "method": "POST",
     "path": "/v3/hosted-apps",
-    "summary": "Create a CLI project",
-    "description": "Creates a bring-your-own-code project. Supply a name of 1 to 100 characters. The pilot allows three active projects per business. In a directory initialized with `scalev init`, create and link a new CLI project with ```sh scalev link --name \"Editorial CMS\" ```",
+    "summary": "Create an Apps project",
+    "description": "Creates a project that members can open in Apps AI or edit with Git. Supply a name of 1 to 100 characters. The pilot allows three active projects per business. In a directory initialized with `scalev init`, create and link the project with ```sh scalev link --name \"Editorial CMS\" ```",
     "externalDocs": {
       "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
       "description": "Deploy and manage an app"
@@ -3372,7 +3384,7 @@ export const V3_ENDPOINTS = [
     "method": "GET",
     "path": "/v3/hosted-apps/{id}",
     "summary": "Read an Apps project",
-    "description": "Returns the project and recent deployment history for either source. Show the linked project and its deployment history with ```sh scalev logs --json ```",
+    "description": "Returns the project and its 20 most recent deployments, newest first. Show the linked project and its deployment history with ```sh scalev logs --json ```",
     "externalDocs": {
       "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
       "description": "Deploy and manage an app"
@@ -4110,6 +4122,180 @@ export const V3_ENDPOINTS = [
     ]
   },
   {
+    "operationId": "createHostedAppFileUpload",
+    "method": "POST",
+    "path": "/v3/hosted-apps/{id}/file-uploads",
+    "summary": "Authorize one file upload to Preview",
+    "description": "Request a grant with the file's name, MIME type, byte count and SHA-256 digest. Then PUT the exact bytes to the returned `url` within five minutes, sending only `Authorization: Bearer <token>`. Keep the token private. The key is `uploads/<sha256>/<name>`, where the name keeps letters, digits, `_`, `.` and `-`, up to 96 characters. A successful PUT returns HTTP 201 with `key`, `size`, `content_type` and `environment` set to `preview`. Bytes that don't match the size or digest return HTTP 400, and an expired token returns HTTP 401. Repeating the same upload is safe. The app reads the key through its server-side `FILES` binding. Uploading changes only Preview storage. It doesn't deploy code or copy the file to Production. From a linked project directory, run ```sh scalev files upload cover.png --json ```",
+    "externalDocs": {
+      "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
+      "description": "Deploy and manage an app"
+    },
+    "tags": [
+      "Apps"
+    ],
+    "scopes": [
+      "hosted_app:update"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": false,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": [],
+    "requestBody": {
+      "required": true,
+      "contentTypes": [
+        "application/json"
+      ],
+      "requiredFields": [
+        "content_type",
+        "name",
+        "sha256",
+        "size"
+      ],
+      "properties": [
+        "content_type",
+        "name",
+        "sha256",
+        "size"
+      ]
+    }
+  },
+  {
+    "operationId": "copyHostedAppFileToProduction",
+    "method": "POST",
+    "path": "/v3/hosted-apps/{id}/files/copy-to-production",
+    "summary": "Copy a Preview file to Production",
+    "description": "Copies the Preview bytes to the same `FILES` key in Production. Only `uploads/` keys can be copied. Scalev checks the bytes against the digest in the key, so a changed file returns HTTP 409 and must be uploaded again. Retrying is safe. Copying doesn't publish a release. From a linked project directory, run ```sh scalev files copy-to-production KEY --json ```",
+    "externalDocs": {
+      "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
+      "description": "Deploy and manage an app"
+    },
+    "tags": [
+      "Apps"
+    ],
+    "scopes": [
+      "hosted_app:deploy"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": false,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": [],
+    "requestBody": {
+      "required": true,
+      "contentTypes": [
+        "application/json"
+      ],
+      "requiredFields": [
+        "key"
+      ],
+      "properties": [
+        "key"
+      ]
+    }
+  },
+  {
+    "operationId": "getHostedAppGitSource",
+    "method": "GET",
+    "path": "/v3/hosted-apps/{id}/git",
+    "summary": "Read the project's Git remote",
+    "description": "Returns the remote and branch to clone and push. Without GitHub, `url` is the Scalev remote `https://repo.scalev.app/git/PROJECT_ID.git` and `branch` is `main`. While a GitHub repository is connected, `url` and `branch` point to GitHub, and pushes to the Scalev remote are rejected with HTTP 403. While GitHub is still connecting, those pushes return HTTP 409; retry once it connects. A push changes neither environment unless `auto_preview` is on, which deploys Preview. Production changes only through a release. Clone the project with the Scalev credential helper configured, or add the remote to an existing checkout: ```sh scalev git clone --project PROJECT_ID scalev git remote add --project PROJECT_ID ```",
+    "externalDocs": {
+      "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
+      "description": "Deploy and manage an app"
+    },
+    "tags": [
+      "Apps"
+    ],
+    "scopes": [
+      "hosted_app:read"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": true,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": []
+  },
+  {
+    "operationId": "createHostedAppGitCredential",
+    "method": "POST",
+    "path": "/v3/hosted-apps/{id}/git/credentials",
+    "summary": "Issue a temporary Git credential",
+    "description": "Issues a password for this project's Scalev remote only, valid for 10 minutes, with the username `scalev`. The credential helper that `scalev git clone` and `scalev git remote add` configure calls this endpoint for you. While a GitHub repository is connected, the response holds only the GitHub `url`. Authenticate to GitHub with your own credentials.",
+    "externalDocs": {
+      "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
+      "description": "Deploy and manage an app"
+    },
+    "tags": [
+      "Apps"
+    ],
+    "scopes": [
+      "hosted_app:update"
+    ],
+    "auth": [
+      "apiKeyAuth",
+      "bearerAuth",
+      "scalevOAuth"
+    ],
+    "readOnly": false,
+    "isDestructive": false,
+    "pathParams": [
+      {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    ],
+    "queryParams": []
+  },
+  {
     "operationId": "getHostedPreview",
     "method": "GET",
     "path": "/v3/hosted-apps/{id}/preview",
@@ -4483,7 +4669,7 @@ export const V3_ENDPOINTS = [
     "method": "DELETE",
     "path": "/v3/kwai-pixels/{id}",
     "summary": "Delete a SnackVideo pixel",
-    "description": "Requires the `kwai_pixel:delete` scope.",
+    "description": "Requires the `kwai_pixel:delete` scope. Deletes the pixel and removes its assignments from the business's stores and all saved page versions, including checkout flows and event recipients.",
     "tags": [
       "Analytics Setup"
     ],
@@ -4577,7 +4763,7 @@ export const V3_ENDPOINTS = [
     "method": "GET",
     "path": "/v3/locations",
     "summary": "List locations for authenticated business flows",
-    "description": "Requires the `order:create` scope. Retrieve a cursor-paginated list of locations with optional search.",
+    "description": "Requires the `order:create` scope. Returns up to 25 locations matching an optional search term. Pagination is not supported; use a more specific search term to narrow the results. Sending `page` above 1 or a cursor parameter such as `next_cursor` returns 400. On 503, retry the same request after the `Retry-After` delay.",
     "tags": [
       "Locations"
     ],
@@ -4593,32 +4779,14 @@ export const V3_ENDPOINTS = [
     "pathParams": [],
     "queryParams": [
       {
-        "name": "next_cursor",
-        "in": "query",
-        "required": false,
-        "description": "Opaque cursor for the next page.",
-        "schema": {
-          "type": "string"
-        }
-      },
-      {
         "name": "page_size",
         "in": "query",
         "required": false,
-        "description": "Number of items per page.",
+        "description": "Maximum number of matches to return. Larger values are treated as 25.",
         "schema": {
           "type": "integer",
           "minimum": 1,
           "maximum": 25
-        }
-      },
-      {
-        "name": "previous_cursor",
-        "in": "query",
-        "required": false,
-        "description": "Opaque cursor for the previous page.",
-        "schema": {
-          "type": "string"
         }
       },
       {
@@ -5892,7 +6060,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/orders/{id}/trigger-purchase",
     "summary": "Trigger purchase processing for an order",
-    "description": "Requires the `order:update` scope. Trigger purchase event for analytics and tracking.",
+    "description": "Requires the `order:update` scope. Sends the order's Purchase event to its saved Meta, TikTok and SnackVideo pixels and queues configured Google Ads purchases. Delivery uses the consent saved when the order was created: only an explicit refusal saved then blocks a recipient, and later visitor choices or settings changes don't apply. Pixels that already acknowledged this order's Purchase are skipped. A `200` returns one result per provider and does not by itself confirm delivery.",
     "tags": [
       "Orders"
     ],
@@ -6764,7 +6932,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/pages",
     "summary": "Create a landing page",
-    "description": "Creates a business-scoped landing page using the same page creation behavior as Landing Page Studio. The request body below documents the HTML Mode payload. To create and publish an HTML Mode page in one call, include `is_published: true` with `page_display`. If `is_published` is omitted or false, the nested `page_display` is saved as an unpublished draft and is not returned as the page's current display; create or pick a page display, then call `PATCH /v3/pages/{id}` with `is_published: true` and `current_page_display_id` to publish it. A saved checkout form initializes an unbound page's `store_id` from `page_display.form_display.store_id`, including unpublished drafts. The store must belong to the same business. An unpublished HTML Checkout draft may be saved before it has a product; creating it published requires at least one `variant_id` or `bundle_price_option_id`.",
+    "description": "Creates a business-scoped landing page using the same page creation behavior as Landing Page Studio. The request body below documents the HTML Mode payload. To create and publish an HTML Mode page in one call, include `is_published: true` with `page_display`. If `is_published` is omitted or false, the nested `page_display` is saved as an unpublished draft and is not returned as the page's current display; create or pick a page display, then call `PATCH /v3/pages/{id}` with `is_published: true` and `current_page_display_id` to publish it. A saved checkout form initializes an unbound page's `store_id` from `page_display.form_display.store_id`, including unpublished drafts. The store must belong to the same business. An unpublished HTML Checkout draft may be saved before it has a product; creating it published requires at least one `variant_id` or `bundle_price_option_id`. Supported base64 images embedded in `page_display.html_document` are uploaded before the page is created and replaced with CDN URLs; read the saved display for the canonical source. Invalid embedded images return 422 and upload failures return 503. After image replacement, the HTML document must be at most 1 MiB (1,048,576 UTF-8 bytes); a larger document returns 422 before any upload.",
     "externalDocs": {
       "url": "https://docs.scalev.dev/docs/landing-pages-api",
       "description": "Read the Landing Pages API guide before creating or publishing HTML Mode pages."
@@ -7089,7 +7257,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/pages/{page_id}/page-displays",
     "summary": "Create a landing page display",
-    "description": "Creates a new display for an existing landing page. The request body below documents the HTML Mode page display payload. Saving the first checkout form initializes an unbound page's `store_id` from `form_display.store_id` immediately, before publication. The store must belong to the same business. An existing page store association is retained and cannot be changed or cleared by later display saves.",
+    "description": "Creates a new display for an existing landing page. The request body below documents the HTML Mode page display payload. Content saves upload supported base64 images embedded in `html_document` and replace them with CDN URLs; use the returned `html_document` as the canonical source. Invalid embedded images return 422, upload failures return 503, and changes made to the page while images were uploading return 409. After image replacement, the HTML document must be at most 1 MiB (1,048,576 UTF-8 bytes); a larger document returns 422 before any upload. Saving the first checkout form initializes an unbound page's `store_id` from `form_display.store_id` immediately, before publication. The store must belong to the same business. An existing page store association is retained and cannot be changed or cleared by later display saves.",
     "externalDocs": {
       "url": "https://docs.scalev.dev/docs/landing-pages-api",
       "description": "Read the Landing Pages API guide before creating or publishing HTML Mode pages."
@@ -7251,7 +7419,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/pages/{page_id}/page-displays/validate",
     "summary": "Validate a landing page display",
-    "description": "Validates the same landing page display payload accepted by create without persisting a page-display record.",
+    "description": "Validates the same landing page display payload accepted by create without persisting a page-display record or uploading images. When HTML content is supplied, `html_image_conversion` reports the source size, the projected size after image replacement and the number of unique embedded images. Embedded image and document size errors appear in `validation_errors`.",
     "externalDocs": {
       "url": "https://docs.scalev.dev/docs/landing-pages-api",
       "description": "Read the Landing Pages API guide before creating or publishing HTML Mode pages."
@@ -7687,6 +7855,7 @@ export const V3_ENDPOINTS = [
       ],
       "properties": [
         "description",
+        "is_dangerous_goods",
         "is_inventory",
         "is_multiple",
         "is_product_sharing",
@@ -7774,6 +7943,7 @@ export const V3_ENDPOINTS = [
       ],
       "properties": [
         "description",
+        "is_dangerous_goods",
         "is_inventory",
         "is_product_sharing",
         "item_type",
@@ -7826,7 +7996,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/products/{id}/duplicate",
     "summary": "Duplicate a business product",
-    "description": "Requires the `product:create` scope. Creates a copy of an existing product including all variants, digital files, course structure (for courses), labels, follow-up chats, and email automation settings. The new product name will be suffixed with '(Copy)'. Partnership settings and store associations are NOT copied.",
+    "description": "Requires the `product:create` scope. Creates a copy of an existing product including all variants, digital files, course structure (for courses), labels, follow-up chats, and email automation settings. The new product name will be suffixed with '(Copy)'. Partnership settings are NOT copied. The copy is placed in the same active stores of the business as the original; a product with LMS variants is placed only in those stores that have a custom domain.",
     "tags": [
       "Business Products"
     ],
@@ -8765,7 +8935,7 @@ export const V3_ENDPOINTS = [
     "method": "POST",
     "path": "/v3/products/{product_id}/variants",
     "summary": "Create one product variant",
-    "description": "Requires the `product:update` scope. Creates a single variant for an existing product. The request must provide values for all configured product option dimensions.",
+    "description": "Requires the `product:update` scope. Creates a single variant for an existing product. The request must provide values for all configured product option dimensions. Returns 400 if the product's active variants would not all have distinct combinations of configured option values; surrounding whitespace is ignored and unused option dimensions do not distinguish variants.",
     "tags": [
       "Business Products"
     ],
@@ -8805,7 +8975,7 @@ export const V3_ENDPOINTS = [
     "method": "PATCH",
     "path": "/v3/products/{product_id}/variants/bulk",
     "summary": "Bulk update active variant prices or physical weights",
-    "description": "Requires the `product:update` scope. Updates the price of every active variant on the product, or the weight of every active variant when the product is physical. This endpoint only accepts the `price` field for all product types and the `weight` field for physical products. It does not create, delete, hide, or update option values on variants.",
+    "description": "Requires the `product:update` scope. Updates the price of every active variant on the product, or the weight of every active variant when the product is physical. This endpoint only accepts the `price` field for all product types and the `weight` field for physical products. It does not create, delete, hide, or update option values on variants. Returns 400 if two active variants share the same combination of configured option values.",
     "tags": [
       "Business Products"
     ],
@@ -9263,6 +9433,7 @@ export const V3_ENDPOINTS = [
         "payment_method",
         "postal_code",
         "store_id",
+        "variants",
         "warehouse_id",
         "weight"
       ]
@@ -9806,6 +9977,18 @@ export const V3_ENDPOINTS = [
         "description": "Opaque cursor for the next page.",
         "schema": {
           "type": "string"
+        }
+      },
+      {
+        "name": "owner_filter",
+        "in": "query",
+        "required": false,
+        "description": "Set to `self` to return only bundles owned by the authenticated business, excluding bundles shared with it. The filter applies before pagination.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "self"
+          ]
         }
       },
       {
@@ -10872,7 +11055,7 @@ export const V3_ENDPOINTS = [
     "method": "DELETE",
     "path": "/v3/tiktok-pixels/{id}",
     "summary": "Delete a TikTok pixel",
-    "description": "Requires the `tiktok_pixel:delete` scope.",
+    "description": "Requires the `tiktok_pixel:delete` scope. Deletes the pixel and removes its assignments from the business's stores and all saved page versions, including checkout flows and event recipients. Also removes the pixel from legacy forms.",
     "tags": [
       "Analytics Setup"
     ],
@@ -10986,7 +11169,7 @@ export const V3_ENDPOINTS = [
     "method": "PATCH",
     "path": "/v3/variants/{id}",
     "summary": "Update one product variant",
-    "description": "Requires the `product:update` scope. Updates a single variant. Product update does not accept bulk variant changes.",
+    "description": "Requires the `product:update` scope. Updates a single variant. Product update does not accept bulk variant changes. Returns 400 if, after the update, two active variants of the product share the same combination of configured option values, even when this variant's options are unchanged. Surrounding whitespace is ignored and unused option dimensions do not distinguish variants.",
     "tags": [
       "Business Products"
     ],
