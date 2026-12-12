@@ -3,7 +3,7 @@
 
 import type { V3Endpoint } from "../catalog";
 
-export const V3_CATALOG_SOURCE_SHA256 = "da6d817a62e266b06baaed213211d3d8f0fa7a0a4b222b073b2ed2252dc4b0c3";
+export const V3_CATALOG_SOURCE_SHA256 = "ad1f250d2e8f5a9323c1609fc3527bb9b50cde29ab02b794d4994f3dc90aa3c9";
 
 export const V3_ENDPOINTS = [
   {
@@ -3420,7 +3420,7 @@ export const V3_ENDPOINTS = [
     "method": "PATCH",
     "path": "/v3/hosted-apps/{id}",
     "summary": "Rename an Apps project or change auto-deploy Preview",
-    "description": "Updates the visible project name, auto-deploy Preview, or both. Send only the fields to change. With `auto_preview` on, every new commit on the project's default branch deploys Preview automatically: a push to Scalev Git, a push to the connected GitHub repository, or a commit saved by Apps AI. Production never changes automatically; publish it with a release. Changing `auto_preview` also needs the `hosted_app:deploy` scope; renaming needs only `hosted_app:update`. Using a restricted API key supplied through the SCALEV_API_KEY environment variable, run ```sh curl --fail-with-body -X PATCH -H \"Authorization: Bearer $SCALEV_API_KEY\" -H 'Content-Type: application/json' --data '{\"name\":\"Editorial CMS\"}' \"https://api.scalev.com/v3/hosted-apps/$PROJECT_ID\" ```",
+    "description": "Updates the visible project name, auto-deploy Preview, or both. Send only the fields to change. With `auto_preview` on, every new commit on the project's default branch deploys Preview automatically: a push to Scalev Git, a push to the connected GitHub repository, or a commit saved by Apps AI. Production never changes automatically; publish it with a release. Changing `auto_preview` requires both `hosted_app:update` and `hosted_app:deploy`. Renaming needs only `hosted_app:update`. Using a restricted API key supplied through the SCALEV_API_KEY environment variable, run ```sh curl --fail-with-body -X PATCH -H \"Authorization: Bearer $SCALEV_API_KEY\" -H 'Content-Type: application/json' --data '{\"name\":\"Editorial CMS\"}' \"https://api.scalev.com/v3/hosted-apps/$PROJECT_ID\" ```",
     "externalDocs": {
       "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
       "description": "Deploy and manage an app"
@@ -4048,7 +4048,7 @@ export const V3_ENDPOINTS = [
     "method": "GET",
     "path": "/v3/hosted-apps/{id}/environments/{env}/metrics",
     "summary": "Read traffic and Worker CPU",
-    "description": "Request counts, HTTP 5xx fraction, response latency and CPU quantiles. Time bounds are From the linked project directory, run ```sh scalev metrics --env production --range 24h --json ```",
+    "description": "Request counts, HTTP 5xx fraction, response latency, CPU quantiles and measured Production cache outcomes. Time bounds are From the linked project directory, run ```sh scalev metrics --env production --range 24h --json ```",
     "externalDocs": {
       "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app",
       "description": "Deploy and manage an app"
